@@ -130,8 +130,8 @@
 			You realize I can pop you without a second thought?
 		::
 			Try me, I dare you.
-	:receiver:
-		:flags:
-			always_priority enemy_receiver
-		::
-			Test.
+	#:receiver:
+		#:flags:
+		#	always_priority enemy_receiver
+		#::
+			#Sex.

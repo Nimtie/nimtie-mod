@@ -1,11 +1,12 @@
-extends "res://mods/framework/overrides_old/tile_board.gd"
+extends "res://source/tile/tile_board.gd"
+
 var dooming_rows = []
 #var deflation_sound = load("res://mods/nimtie_mod/sounds/balloon_deflate.wav")
 var CoordTarget = load("res://source/effects/coord_target.tscn")	
 	
 func turn_end(reroll: = false, end_of_battle: = false):
 	await super(reroll, end_of_battle)
-	if Game.player.id == "nimtie" and Game.enemy.get_unit_name() != "Nobody":
+	if Game.player.id == "nimtie_mod:nimtie" and Game.enemy.get_unit_name() != "Nobody":
 			
 		var targets = Game.tile_board.get_targeted_coords()
 		if targets.size() > 0:
@@ -22,7 +23,7 @@ func turn_end(reroll: = false, end_of_battle: = false):
 		if Game.enemy.get_unit_name() != "Nobody":
 			Game.enemy.dooming_columns.clear()
 			dooming_rows.clear()
-			
+
 func calculate_crit_bonus(word_lists: Array[WordList]) -> float:
 	var player_crit_chance: Dictionary = Game.player.get_crit_chance()
 	if player_crit_chance.BONUS_PER_LETTER <= 0.0:
@@ -36,24 +37,37 @@ func calculate_crit_bonus(word_lists: Array[WordList]) -> float:
 		crit_bonus = maxf(0.0, crit_bonus)
 		total_crit_bonus += crit_bonus
 	
-	if Game.player.id == "nimtie":
-		total_crit_bonus *= (11.0/15.0)
+	if Game.player.id == "nimtie_mod:nimtie":
+		total_crit_bonus *= (1.0/3.0)
 		
 	return total_crit_bonus
 	
 func get_doomed_rows() -> Array[int]:
 	var doomed_rows: Array[int] = []
-	_posmod_array(dooming_rows, num_rows)
-	for row in dooming_rows:
-		if row not in doomed_rows:
-			doomed_rows.append(row)
+	if Game.main.is_battle and Game.main.enemy != null and not Game.enemy.is_defeated:
+		_posmod_array(dooming_rows, num_rows)
+		for row in dooming_rows:
+			if row not in doomed_rows:
+				doomed_rows.append(row)
 	return doomed_rows
+	
+func get_doomed_columns() -> Array[int]:
+	var doomed_columns: Array[int] = []
+	if Game.main.is_battle and Game.main.enemy != null and not Game.enemy.is_defeated:
+		var dooming_columns = Game.enemy.dooming_columns.duplicate()
+		_posmod_array(dooming_columns, num_columns)
+		for column in dooming_columns:
+			if column not in doomed_columns:
+				doomed_columns.append(column)
+
+	return doomed_columns
 
 func set_doomed_rows(doomed_rows):
 	dooming_rows = doomed_rows
 
 func clear_doomed_rows():
 	dooming_rows.clear()
+
 
 func fill_board(instant: = false, ignore_lock: = false):
 	if prevent_filling:
@@ -68,38 +82,34 @@ func fill_board(instant: = false, ignore_lock: = false):
 
 	var doomed_columns: = get_doomed_columns()
 	var doomed_rows: = get_doomed_rows()
-	
-	
-	var immediate_queued_tiles = queue.get_tiles(true)
+
+	var immediate_queued_tiles: = queue.get_tiles(true)
 	rng.fill.shuffle(immediate_queued_tiles)
 	for queued_tile in immediate_queued_tiles:
-		if "as_save" in queued_tile:
-			continue
-
 		var coord: = queue.get_queued_tile_coord(queued_tile)
+		var is_doomed: bool = coord.x in doomed_columns
 		var needed_tiles = get_column_needed_tiles(coord.x)
-		var is_doomed = (needed_tiles - coord.y - 1) in doomed_rows
-		if "type" not in queued_tile:
-			if coord.x in doomed_columns or is_doomed:
+		var is_row_doomed: bool = (needed_tiles - coord.y - 1) in doomed_rows
+		if queued_tile.is_type(TileType.NONE):
+			if is_doomed or is_row_doomed:
 				var defense_chance: = float(Game.balance.defense_in_bag) / float(Game.balance.defense_in_bag + Game.balance.damage_in_bag)
 				if Game.random.randf() <= defense_chance:
-					queued_tile.type = TileType.DEFENSE
+					queued_tile.set_type(TileType.DEFENSE)
 				else:
-					queued_tile.type = TileType.DAMAGE
+					queued_tile.set_type(TileType.DAMAGE)
 			else:
-				queued_tile.type = pop_from_bag()
+				queued_tile.set_type(pop_from_bag())
 
-		var has_non_shared_status: bool = false
-		if "statuses" in queued_tile:
-			for status in queued_tile.statuses:
-				if Status.status_is_exclusive(status):
-					has_non_shared_status = true
+		var can_crit: bool = queued_tile.has_status(TileStatus.DEFAULT)
+		if is_doomed or is_row_doomed or main.tutorial.active:
+			can_crit = false
+		else:
+			var queue_status: QueueStatus = queued_tile.get_status(TileStatus.QUEUE)
+			if queue_status != null and queue_status.force_roll_crit:
+				can_crit = true
 
-		if coord.x in doomed_columns or is_doomed or main.tutorial.active:
-			continue
-
-		if ( not has_non_shared_status or "can_crit" in queued_tile) and not Game.player.crits_are_wildcards() and roll_crit():
-			queued_tile.get_or_add("statuses", []).append(TileStatus.CRIT)
+		if can_crit and not Game.player.crits_are_wildcards() and roll_crit():
+			queued_tile.add_status(TileStatus.CRIT)
 			AchievementManager.rolled_crit()
 
 	queue.clear_targeted_coords()
@@ -131,4 +141,4 @@ func fill_board(instant: = false, ignore_lock: = false):
 	is_restocking = false
 
 	update_state()
-	tiles_changed.emit()
+	tiles_updated.emit()

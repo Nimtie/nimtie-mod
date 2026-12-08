@@ -33,37 +33,6 @@
 
 	:max_charge:
 		1
-
-:long_crit_maker:
-	:name:
-		Long Crit Maker
-	:description:
-		Turns a tile into a long crit tile
-
-	:label:
-		Long Crits
-
-	:charge_category:
-		auto
-
-	:max_charge:
-		1
-		
-:glue_maker:
-	:name:
-		Glue Maker
-		
-	:description:
-		Turns a tile into a glue tile
-
-	:label:
-		Glue
-
-	:charge_category:
-		auto
-
-	:max_charge:
-		4
 		
 :expand:
 	:name:

@@ -1,4 +1,7 @@
 :nimtie: {inherits :default:}
+	:select_title:
+		The {:title:}
+
 	:title:
 		Pooltoy
 

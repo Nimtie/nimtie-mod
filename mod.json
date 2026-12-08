@@ -4,8 +4,13 @@
 	"packs": [
 		{
 			"path": "nimtie_mod.pck",
-		}
+		},
 	],
-	"override_phase": "early",
-	"override_priority": 1
+	"overrides": [
+		{
+			"path": "overrides",
+			"priority": 1,
+			"phase": "early",
+		},
+	]
 }
