@@ -31,7 +31,13 @@ func _init():
 			next = "nimtie_c" 
 		}, 
 		nimtie_c = {
-			next = "nimtie_d", 
+			cursed = {
+				0: 2,
+				1: 4,
+				3: 6
+			},
+			next = "nimtie_d"
+			
 		}, 
 		nimtie_d = {
 			damage = {
@@ -98,7 +104,7 @@ func nimtie_c():
 	tile_board.clear_doomed_rows()
 	await wait_for_idle()
 
-#TODO: Rework this attack
+
 func nimtie_d():
 	await animate_attack()
 	hit_player(moves.nimtie_d.damage)

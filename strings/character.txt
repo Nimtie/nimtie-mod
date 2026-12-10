@@ -19,19 +19,19 @@
 		Info
 
 	:info:
-		Lower chance for crits.
+		Reduced health and crits.
 
 	:sex:
 		{"F" if trans} {"M" not trans}
 
 	:pronouns:
-		she/her
+		she/it
 
 	:height:
 		{"3-4" if trans}{"6-2" not trans}
 
 	:weight:
-		{"2" if trans}{"4" not trans}
+		{"3" if trans}{"181" not trans}
 
 	:occupation:
 		{"BUREAU OF MASCOTS" not trans}{"N/A" if trans}
