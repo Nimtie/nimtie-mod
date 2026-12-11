@@ -71,7 +71,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					else:
 						expanded_tiles.add_status(status)
 				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
-				tile_board._add_tile_at(i, true)
+				tile_board._add_tile_at(i + 1, true)
 				await tile_board.wait_for_idle_tiles()
 				statussies = [TileStatus.LINKED]
 				tile_num += 1
@@ -118,7 +118,19 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
 				tile_board._add_tile_at(i, true)
 				await tile_board.wait_for_idle_tiles()
-			tile_num += 1
+				
+			
+		else:
+			var expanded_tiles = TileInfo.new()
+			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
+			expanded_tiles.add_status(TileStatus.DEFAULT)
+			tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
+			tile_board._add_tile_at(i, true)
+			continue
+			
+		
+		tile_num += 1
+			
 	if !tile_board.has_flag("phone_board") and Game.enemy.get_unit_name() != "Nobody":
 		expandedSize = [5,5]
 		
@@ -141,8 +153,14 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 		if statussies.has(TileStatus.CRIT) and Game.enemy.get_unit_name() == "Bammon":
 			faceussies = [faceussies[0], faceussies[1]]
 			
-		if statussies.has(TileStatus.ACID):
-			break
+		if statussies.has(TileStatus.ACID) and i == 4:
+			var expanded_tiles = TileInfo.new()
+			expanded_tiles.add_status(TileStatus.DEFAULT)
+			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
+			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+			tile_num += 1
+			continue
+		
 		
 		if (Game.random.randf_range(0,1) <= chance_for_status and tile_num < max_tiles):
 			if Game.random.randf_range(0,1) <= specific_status_chance[0]:
@@ -155,7 +173,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 							expanded_tiles.add_status(status)
 					expanded_tiles.set_face(faceussies)
 
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(i - 1, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 					tile_num += 1
 					statussies = [TileStatus.LINKED]
 					continue
@@ -168,7 +186,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 						else:
 							expanded_tiles.add_status(status)
 
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(i - 1, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 					tile_num += 1
 					statussies = [TileStatus.DICE]
 					continue
@@ -178,7 +196,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					expanded_tiles.add_status(statussies[0])
 					expanded_tiles.set_face(faceussies)
 					expanded_tiles.set_slashed([first_face, second_face])
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(i - 1, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 					
 				else:
 					var expanded_tiles = TileInfo.new()
@@ -195,7 +213,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					else:	
 						expanded_tiles.set_type(tile_board.pop_from_bag())
 
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(i - 1, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 
 			else: 
 				var expanded_tiles = TileInfo.new()
@@ -205,7 +223,15 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
 				else:	
 					expanded_tiles.set_type(tile_board.pop_from_bag())
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(i - 1, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+		else:
+			var expanded_tiles = TileInfo.new()
+			expanded_tiles.add_status(TileStatus.DEFAULT)
+			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
+			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+			continue
+		
+		
 		tile_num += 1
 	
 
@@ -223,6 +249,9 @@ func _use():
 		
 	if Game.enemy.get_unit_name() == "Nobody" and Game.enemy.next_move == "nimtie_d":
 		expand_nobody(func(): return [TileStatus.CURSED], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], Game.enemy.moves.nimtie_c.cursed)
+	
+	if !Game.enemy.get_unit_name() == "Nobody":
+		Game.enemy.dooming_columns = [4]
 	
 	init_expanded_board()
 	if Game.enemy.get_unit_name() == "Receiver" and tile_board.has_flag("phone_board"):
@@ -242,6 +271,8 @@ func _use():
 		var coord = tile_board.get_status_coord(target)
 		var coord_target = CoordTarget.instantiate()
 		tile_board.set_coord_status(coord, coord_target)
+	
+	Game.enemy.dooming_columns.clear()
 	
 	if Game.enemy.get_unit_name() != "Nobody":
 		Game.enemy.dooming_columns = [4]
@@ -302,9 +333,9 @@ func init_expanded_board():
 	elif enemy_name == "Greeb":
 		insertStatusesFunction(func(): return [TileStatus.ASH], 0.3, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 5)	
 	elif enemy_name == "Dew Jubilist":
-		insertStatusesFunction(func(): return [TileStatus.ACID], 0.4, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 4)
+		insertStatusesFunction(func(): return [TileStatus.ACID], 0.45, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 5)
 	elif enemy_name == "Dew Jubajalist":
-		insertStatusesFunction(func(): return [TileStatus.ACID], 0.4, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 3)
+		insertStatusesFunction(func(): return [TileStatus.ACID], 0.45, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 4)
 	elif enemy_name == "Xrafstar": 
 		if Game.enemy.next_move == "pollute":
 			insertStatusesFunction(func(): return [TileStatus.POOP], 0.9, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 8)
