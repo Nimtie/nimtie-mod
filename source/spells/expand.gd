@@ -71,7 +71,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					else:
 						expanded_tiles.add_status(status)
 				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
-				tile_board._add_tile_at(i + 1, true)
+				tile_board._add_tile_at(i, true)
 				await tile_board.wait_for_idle_tiles()
 				statussies = [TileStatus.LINKED]
 				tile_num += 1
