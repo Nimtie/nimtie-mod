@@ -1,6 +1,8 @@
+class_name NimtieMod
 extends Mod
 
 const ID="nimtie_mod:"
+const CALLBACKS = {END_PLAYER_ACTION = ID + "player_action_ended"}
 
 var SPELLS: Dictionary[String, String] = {
 	DIAGONAL_BOARD_SHEAR = ID+"diagonal_board_shear",
@@ -19,6 +21,11 @@ func _init() -> void:
 func _post_mods_loaded() -> void:
 	print("Nimtie Sees All (Mods)")
 	
+func reserve_callbacks() -> void:
+	for callback_id in CALLBACKS.values():
+		CallbackManager.reserve_callback(self, callback_id)
+	
+
 func register_callbacks(helper: CallbackHelper) -> void:
 	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD,register_spells,0)
 	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD,register_characters,0)

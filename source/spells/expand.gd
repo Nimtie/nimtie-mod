@@ -60,7 +60,6 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 			faceussies = [faceussies[0], faceussies[1]]
 	
 		if (Game.random.randf_range(0,1) <= chance_for_status and tile_num < max_tiles):
-			var queued_tile = tile_board.queue.get_preview(i, 0)
 
 			if Game.enemy.get_unit_name() == "Umami":
 				var expanded_tiles = TileInfo.new()
@@ -103,7 +102,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				else:	
 					expanded_tiles.set_type(tile_board.pop_from_bag())
 				if slashed:
-					queued_tile.set_slashed([first_face, second_face])
+					expanded_tiles.set_slashed([first_face, second_face])
 				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
 				tile_board._add_tile_at(i, true)
 				await tile_board.wait_for_idle_tiles()
@@ -121,11 +120,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				
 			
 		else:
-			var expanded_tiles = TileInfo.new()
-			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
-			expanded_tiles.add_status(TileStatus.DEFAULT)
-			tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
-			tile_board._add_tile_at(i, true)
+			tile_board.fill_board()
 			continue
 			
 		
@@ -225,10 +220,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					expanded_tiles.set_type(tile_board.pop_from_bag())
 					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 		else:
-			var expanded_tiles = TileInfo.new()
-			expanded_tiles.add_status(TileStatus.DEFAULT)
-			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
-			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+			tile_board.fill_board()
 			continue
 		
 		
@@ -246,12 +238,14 @@ func _use():
 	if targets.size() > 0:
 		for target in targets:
 			target.clear()
-		
+	
+	
+	
 	if Game.enemy.get_unit_name() == "Nobody" and Game.enemy.next_move == "nimtie_d":
 		expand_nobody(func(): return [TileStatus.CURSED], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], Game.enemy.moves.nimtie_c.cursed)
+		
 	
-	if !Game.enemy.get_unit_name() == "Nobody":
-		Game.enemy.dooming_columns = [4]
+	tile_board.set_expanding_status(true)
 	
 	init_expanded_board()
 	if Game.enemy.get_unit_name() == "Receiver" and tile_board.has_flag("phone_board"):
@@ -272,14 +266,13 @@ func _use():
 		var coord_target = CoordTarget.instantiate()
 		tile_board.set_coord_status(coord, coord_target)
 	
-	Game.enemy.dooming_columns.clear()
-	
 	if Game.enemy.get_unit_name() != "Nobody":
-		Game.enemy.dooming_columns = [4]
-		tile_board.set_doomed_rows([0])
+		Game.enemy.dooming_columns.clear()
+	
+	tile_board.set_expanding_status(false)
 	_post_use()
 
-	
+
 func turn_end():
 	await tile_board.settle_board()
 	

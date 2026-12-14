@@ -76,12 +76,14 @@ func display_intent():
 func nimtie_a():
 	await animate_attack()
 	hit_player(moves.nimtie_a.damage)
+	#dooming_columns = [5]
 	await tile_board.set_size(6, 4, null, null, false, .66)
 	tile_board.clear_doomed_rows()
 	await wait_for_idle()
 	
 func nimtie_b():
 	await animate_attack()
+	#dooming_columns = [4]
 	hit_player(moves.nimtie_b.damage)
 	await tile_board.set_size(5, 5, null, null, false, .66)
 	
