@@ -25,7 +25,7 @@ func get_applied_face(use_rng: RNG = rng.move) -> String:
 
 func insertStatusesFunction(statuses: Variant, chance_for_status: float, 
 					specific_status_chance: Array[float], letters: Variant,
-					max_tiles: int, expandedSize = [5,5], typing: bool = false, slashed = false, args: Variant = func(): return[]):
+					max_tiles: int, expandedSize = [5,5], typing: bool = false, slashed = false, compatible = false, args: Variant = func(): return[]):
 	var tile_num = 0
 	var faceussies = ""
 	var statussies = ""
@@ -44,51 +44,24 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				if i <= 1:
 					continue
 		
-		
-		if statussies.has(TileStatus.LINKED) and Game.enemy.get_unit_name() == "Umami":
-			if randi_range(1,3) == 1:
-				statussies = [TileStatus.LINKED, TileStatus.BLEED]
-		
-		if statussies.has(TileStatus.DICE) and Game.enemy.get_unit_name() == "Omelas":
-			statussies = [TileStatus.DICE, TileStatus.BLEED]
-		
 		if slashed == true:
 			first_face = Letters.get_random_letter(null, Game.random)
 			second_face = Letters.get_random_letter(null, Game.random, [first_face])
-		
-		if statussies.has(TileStatus.CRIT) and Game.enemy.get_unit_name() == "Bammon":
-			faceussies = [faceussies[0], faceussies[1]]
 	
 		if (Game.random.randf_range(0,1) <= chance_for_status and tile_num < max_tiles):
-
-			if Game.enemy.get_unit_name() == "Umami":
+			if compatible:
 				var expanded_tiles = TileInfo.new()
 				expanded_tiles.set_face(faceussies)
-				for status in statussies:
-					if TileStatus.LINKED:
-						expanded_tiles.add_status(status, argussies)
-					else:
-						expanded_tiles.add_status(status)
+				for j in range(statussies.size()):
+					if Game.random.randf_range(0,1) <= specific_status_chance[j]:
+						if j == 0:
+							expanded_tiles.add_status(statussies[0], argussies)
+						else:
+							expanded_tiles.add_status(statussies[1])
 				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
 				tile_board._add_tile_at(i, true)
-				await tile_board.wait_for_idle_tiles()
-				statussies = [TileStatus.LINKED]
-				tile_num += 1
-				continue
-			
-			elif Game.enemy.get_unit_name() == "Omelas":
-				var expanded_tiles = TileInfo.new()
-				for status in statussies:
-					if status == TileStatus.DICE:
-						expanded_tiles.add_status(status, randi_range(1, Game.enemy.moves.all.max_dice))
-					else:
-						expanded_tiles.add_status(status)
-				tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
-				tile_board._add_tile_at(i, true)
-				await tile_board.wait_for_idle_tiles()
-				statussies = [TileStatus.DICE]
-				tile_num += 1
-				continue
+				await tile_board.wait_for_idle_tiles()		
+
 			elif Game.random.randf_range(0,1) <= specific_status_chance[0]:	
 				var expanded_tiles = TileInfo.new()
 				if Game.enemy.get_unit_name() == "Big Sister":
@@ -120,7 +93,14 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				
 			
 		else:
-			tile_board.fill_board()
+			var expanded_tiles = TileInfo.new()
+			if tile_board.roll_crit():
+				expanded_tiles.add_status(TileStatus.CRIT)
+			else:
+				expanded_tiles.add_status(TileStatus.DEFAULT)
+			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
+			tile_board.queue.queue_tile(expanded_tiles, false, false, Vector2i(i, 0))
+			tile_board._add_tile_at(i, true)
 			continue
 			
 		
@@ -133,83 +113,51 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 		faceussies = letters.call()
 		statussies = statuses.call()
 		argussies = args.call() 
-			
-		if statussies.has(TileStatus.LINKED) and Game.enemy.get_unit_name() == "Umami":
-			if randi_range(1,3) == 1:
-				statussies = [TileStatus.LINKED, TileStatus.BLEED]
-		
-		if statussies.has(TileStatus.DICE) and Game.enemy.get_unit_name() == "Omelas":
-			statussies = [TileStatus.DICE, TileStatus.BLEED]
 		
 		if slashed == true:
 			first_face = Letters.get_random_letter(null, Game.random)
 			second_face = Letters.get_random_letter(null, Game.random, [first_face])
-			
-		if statussies.has(TileStatus.CRIT) and Game.enemy.get_unit_name() == "Bammon":
-			faceussies = [faceussies[0], faceussies[1]]
 			
 		if statussies.has(TileStatus.ACID) and i == 4:
 			var expanded_tiles = TileInfo.new()
 			expanded_tiles.add_status(TileStatus.DEFAULT)
 			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
 			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
-			tile_num += 1
 			continue
 		
 		
 		if (Game.random.randf_range(0,1) <= chance_for_status and tile_num < max_tiles):
-			if Game.random.randf_range(0,1) <= specific_status_chance[0]:
-				if Game.enemy.get_unit_name() == "Umami":
-					var expanded_tiles = TileInfo.new()
-					for status in statussies:
-						if TileStatus.LINKED:
-							expanded_tiles.add_status(status, argussies)
+			
+			if compatible:
+				var expanded_tiles = TileInfo.new()
+				expanded_tiles.set_face(faceussies)
+				for j in range(statussies.size()):
+					if Game.random.randf_range(0,1) <= specific_status_chance[j]:
+						if j == 0:
+							expanded_tiles.add_status(statussies[0], argussies)
 						else:
-							expanded_tiles.add_status(status)
-					expanded_tiles.set_face(faceussies)
-
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
-					tile_num += 1
-					statussies = [TileStatus.LINKED]
-					continue
+							expanded_tiles.add_status(statussies[1])
+				tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+				await tile_board.wait_for_idle_tiles()
+			
+			elif Game.random.randf_range(0,1) <= specific_status_chance[0]:
+				var expanded_tiles = TileInfo.new()
 				
-				elif Game.enemy.get_unit_name() == "Omelas":
-					var expanded_tiles = TileInfo.new()
-					for status in statussies:
-						if status == TileStatus.DICE:
-							expanded_tiles.add_status(status, randi_range(1, Game.enemy.moves.all.max_dice))
-						else:
-							expanded_tiles.add_status(status)
-
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
-					tile_num += 1
-					statussies = [TileStatus.DICE]
-					continue
-						
-				elif slashed == true:
-					var expanded_tiles = TileInfo.new()
-					expanded_tiles.add_status(statussies[0])
-					expanded_tiles.set_face(faceussies)
-					expanded_tiles.set_slashed([first_face, second_face])
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
-					
+				if Game.enemy.get_unit_name() == "Big Sister":
+					argussies.add_status(TileStatus.RAD)
+					argussies.set_face(faceussies)
 				else:
-					var expanded_tiles = TileInfo.new()
+					expanded_tiles.set_face(faceussies)
 					
-					if Game.enemy.get_unit_name() == "Big Sister":
-						argussies.add_status(TileStatus.RAD)
-						argussies.set_face(faceussies)
-					else:
-						expanded_tiles.set_face(faceussies)
-						
-					expanded_tiles.add_status(statussies[0], argussies)
-					if typing: 
-						expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
-					else:	
-						expanded_tiles.set_type(tile_board.pop_from_bag())
-
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
-
+				expanded_tiles.add_status(statussies[0], argussies)
+				if typing: 
+					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
+				else:	
+					expanded_tiles.set_type(tile_board.pop_from_bag())
+				if slashed:
+					expanded_tiles.set_slashed([first_face, second_face])
+				tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+				
 			else: 
 				var expanded_tiles = TileInfo.new()
 				expanded_tiles.add_status(statussies[1], argussies)
@@ -218,12 +166,16 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
 				else:	
 					expanded_tiles.set_type(tile_board.pop_from_bag())
-					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
+					tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))	
+		
 		else:
-			tile_board.fill_board()
+			var expanded_tiles = TileInfo.new()
+			expanded_tiles.add_status(TileStatus.DEFAULT)
+			expanded_tiles.set_face(Letters.get_random_letter(tile_board.get_letter_census()))
+			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 			continue
 		
-		
+		print("Reached Here")
 		tile_num += 1
 	
 
@@ -300,7 +252,7 @@ func init_expanded_board():
 	elif enemy_name == "Purrgeoisie":
 		insertStatusesFunction(func(): return [TileStatus.BRUISE], 0.30, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 4)
 	elif enemy_name == "Omelas":
-		insertStatusesFunction(func(): return [TileStatus.DICE], 0.15, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2)
+		insertStatusesFunction(func(): return [TileStatus.DICE, TileStatus.BLEED], 0.15, [1.0, 1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, true, func(): return randi_range(1, Game.enemy.moves.all.max_dice))
 	elif enemy_name == "Anti-Sex Worker":
 		insertStatusesFunction(func(): return [TileStatus.BLEED], 0.35, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 4)
 	elif enemy_name == "Sex Traitor":
@@ -320,9 +272,9 @@ func init_expanded_board():
 	elif enemy_name == "Proto-Cop":
 		insertStatusesFunction(func(): return [TileStatus.BLEED], 0.2, [1.0], func(): return [Letters.get_random_trigram(Game.random)], 1)
 	elif enemy_name == "Strawman":
-		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, func (): return 1)
+		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, false, func (): return 1)
 	elif enemy_name == "Housebroken":
-		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, func (): return 1)
+		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, false, func (): return 1)
 	elif enemy_name == "Greeb":
 		insertStatusesFunction(func(): return [TileStatus.ASH], 0.3, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 5)	
 	elif enemy_name == "Dew Jubilist":
@@ -338,7 +290,7 @@ func init_expanded_board():
 		insertStatusesFunction(func(): return [TileStatus.POOP], 0.9, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 8)
 	elif enemy_name == "Big Sister":
 		if Game.enemy.next_move == "roll" or (Game.enemy.next_move == "eclipse" and Game.enemy.times_performed_move.eclipse > 0):
-			insertStatusesFunction(func(): return [TileStatus.SHADOW], 1.0, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 9, [5,5], false, false, func(): return TileInfo.create())
+			insertStatusesFunction(func(): return [TileStatus.SHADOW], 1.0, [1.0], func (): return [Letters.get_random_letter(tile_board.get_letter_census())], 9, [5,5], false, false, false, func(): return TileInfo.create())
 	elif enemy_name == "Prole Service":
 		insertStatusesFunction(func(): return [TileStatus.DEFAULT], 0.3, [1.0], func (): return [Game.random.pick_random(Letters.STANDARD_NUMBERS)], 4)
 	elif enemy_name == "Receiver":
@@ -355,13 +307,13 @@ func init_expanded_board():
 	elif enemy_name == "Pink Rubber Animal":
 		insertStatusesFunction(func(): return [TileStatus.BLEED], 0.1, [1.0], func(): return [get_applied_face(Game.random)], 2)
 	elif enemy_name == "Paradigm":
-		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, func (): return 1)
+		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 2, [5,5], false, false, false, func (): return 1)
 	elif enemy_name == "Copycat":
-		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func(): return [Game.random.pick_random(Letters.WILDCARD_GROUPS.keys())], 2, [5,5], false, false, func (): return 1)
+		insertStatusesFunction(func(): return [TileStatus.BOMB], 0.1, [1.0], func(): return [Game.random.pick_random(Letters.WILDCARD_GROUPS.keys())], 2, [5,5], false, false, false, func (): return 1)
 	elif enemy_name == "Umami":
-		insertStatusesFunction(func(): return [TileStatus.LINKED], 0.40, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 4, [5,5], false, false, func(): return Game.random.pick_random([Globals.LinkColor.COBALT, Globals.LinkColor.GOLD, Globals.LinkColor.GRAY]))
+		insertStatusesFunction(func(): return [TileStatus.LINKED, TileStatus.BLEED], 0.40, [1.0, 0.33], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 4, [5,5], false, false, true, func(): return Game.random.pick_random([Globals.LinkColor.COBALT, Globals.LinkColor.GOLD, Globals.LinkColor.GRAY]))
 	elif enemy_name == "Salt":
-		insertStatusesFunction(func(): return [TileStatus.LINKED], 0.45, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 4, [5,5], false, false, func(): return Game.random.pick_random([Globals.LinkColor.COBALT, Globals.LinkColor.GOLD, Globals.LinkColor.GRAY]))
+		insertStatusesFunction(func(): return [TileStatus.LINKED], 0.45, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 4, [5,5], false, false, false, func(): return Game.random.pick_random([Globals.LinkColor.COBALT, Globals.LinkColor.GOLD, Globals.LinkColor.GRAY]))
 	elif enemy_name == "New Cop":
 		insertStatusesFunction(func(): return [TileStatus.BRUISE], 0.3, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 4)
 	elif enemy_name == "Sheriff":
@@ -371,7 +323,7 @@ func init_expanded_board():
 	elif enemy_name == "Parasite":
 		insertStatusesFunction(func(): return [TileStatus.ETERNAL], 0.15, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 2)
 	elif enemy_name == "Bammon":
-		insertStatusesFunction(func(): return [TileStatus.CRIT], 0.1, [1.0], func(): return Letters.get_random_swap(), 2, [5,5], true)	
+		insertStatusesFunction(func(): return [TileStatus.CRIT], 0.1, [1.0], func(): return Letters.get_random_swap().split(), 2, [5,5], true)	
 	elif enemy_name == "Chimera":
 		insertStatusesFunction(func(): return [TileStatus.GHOST], 0.4, [1.0], func(): return [Letters.get_random_letter(tile_board.get_letter_census())], 5)
 	#elif enemy_name == "Nobody" and Game.enemy.next_move == "nimtie_d":

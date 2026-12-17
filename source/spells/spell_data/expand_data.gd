@@ -8,9 +8,9 @@ func register_callbacks(helper: CallbackHelper) -> void:
 func set_doomed_main() -> void:
 	if Game.enemy.get_unit_name() != "Nobody":
 		Game.enemy.dooming_columns = [4]
-	#else:
-		#if Game.enemy.next_move == "nimtie_d":
-			#Game.enemy.dooming_columns = [4,5]
+	else:
+		if Game.enemy.next_move == "nimtie_d":
+			Game.enemy.dooming_columns = [4,5]
 	
 func set_doomed_late() -> void:
 	if Game.enemy.get_unit_name() != "Nobody":

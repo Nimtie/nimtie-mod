@@ -16,7 +16,8 @@ func turn_end(reroll: = false, end_of_battle: = false):
 			for target in targets:
 				target.clear()
 			
-		await Game.tile_board.set_size(4,4, null, null, false, 1.0, TileBoard.ExpandMode.TOP_RIGHT)
+		if !(Game.enemy.get_unit_name() == "Receiver" and Game.enemy.next_move == "bash"):
+			await Game.tile_board.set_size(4,4, null, null, false, 1.0, TileBoard.ExpandMode.TOP_RIGHT)
 		
 		for target in targets:
 			var coord = Game.tile_board.get_status_coord(target)

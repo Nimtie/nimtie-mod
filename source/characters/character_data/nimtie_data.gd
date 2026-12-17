@@ -8,7 +8,6 @@ func get_icon_hv_frames(_trans:=true) -> Vector2i:
 	
 func get_icon_frame_coords(trans:=true) -> Vector2i:
 	return Vector2i(0,int(trans))
-	
 
 func get_character_select_spell()->String:
 	return "nimtie_mod:expand"
