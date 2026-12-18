@@ -77,10 +77,23 @@
 			[font_size=20]...[/font_size]
 		::
 			You make me sick.
-			
-	:hazel:
+		
+	:hazel_pre:
 		:flags:
-			difficulty_10 priority story non_canon	
+			difficulty_10 priority story non_canon pre_trans
+		::
+			Can I say something?
+		::
+			Hit {:c_st:}me{:c_en:}.
+		::
+			[font_size=5]I like {:c_st:}your{:c_en:} pooltoy form a lot.[/font_size]
+		::
+			What did you say?
+		::
+			Don't worry about it.
+	:hazel_post:
+		:flags:
+			difficulty_10 priority story non_canon post_trans
 		::
 			Bro how am I getting bodied by a fucking pooltoy?
 		::
@@ -130,6 +143,48 @@
 			You realize I can pop you without a second thought?
 		::
 			Try me, I dare you.
+			
+	:handle_bars:
+		:flags:
+			post_trans
+		::
+			What are those handlebars for?
+		::
+			Why would you care about what they're for?
+		::
+			I'm only curious is all. 
+		::
+			[font_size=20]...[/font_size]
+		::
+			They're for pleasure.
+			:flags:
+				character
+				
+	:suffocation:
+		:flags:
+			post_trans
+		::
+			I feel like I'm suffocating in this room.
+			:flags:
+				character
+		::
+			Just try not to inhale the fumes.
+		::
+			Unless you want to be inflated full of cigarette smoke. 
+			:flags:
+				nobody
+		::
+			Duly noted.
+	:ex_letter:
+		:flags:
+			special
+		::
+			This letter is sharp, I almost popped myself several times. 
+			:flags:
+				character
+		::
+			You risked your life just to throw away a letter?
+		
 	#:receiver:
 		#:flags:
 		#	always_priority enemy_receiver
