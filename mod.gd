@@ -1,16 +1,23 @@
 class_name NimtieMod
 extends Mod
 
+
 const ID="nimtie_mod:"
 const CALLBACKS = {END_PLAYER_ACTION = ID + "player_action_ended"}
 
-var SPELLS: Dictionary[String, String] = {
+const SPELLS: Dictionary[String, String] = {
 	DIAGONAL_BOARD_SHEAR = ID+"diagonal_board_shear",
 	UWUIFIED_WORD = ID+"uwuified_word",
 	EXPAND = ID+"expand",
 	BETTER_EXPAND = ID+"better_expand",
 	HODGE_PODGE = ID+"hodge_podge"
 }
+
+const BANNED_SPELLS: Array[String] = [
+	Globals.SPELLS.TWO_POINT_LEADING,
+	Globals.SPELLS.RED_LETTER
+]
+	
 
 func _init() -> void:
 	print("Nimtie Mod initialized")

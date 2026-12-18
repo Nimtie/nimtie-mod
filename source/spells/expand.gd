@@ -175,7 +175,7 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 			tile_board.queue.insert_queued_tile_at(expanded_tiles, Vector2i(4, 0))
 			continue
 		
-		print("Reached Here")
+
 		tile_num += 1
 	
 
