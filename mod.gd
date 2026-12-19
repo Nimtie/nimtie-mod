@@ -4,6 +4,7 @@ extends Mod
 
 const ID="nimtie_mod:"
 const CALLBACKS = {END_PLAYER_ACTION = ID + "player_action_ended"}
+const CHARACTER = "nimtie"
 
 const SPELLS: Dictionary[String, String] = {
 	DIAGONAL_BOARD_SHEAR = ID+"diagonal_board_shear",
@@ -38,8 +39,8 @@ func register_callbacks(helper: CallbackHelper) -> void:
 	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD,register_characters,0)
 
 func register_characters():
-	CharacterRegistry.register(self, ["nimtie_mod:nimtie"], load("res://mods/nimtie_mod/source/characters/character_data/nimtie_data.gd"))
-	CharacterRegistry.get_data("nimtie_mod:nimtie").set_flag("selectable")
+	CharacterRegistry.register(self, [ID + CHARACTER], load("res://mods/nimtie_mod/source/characters/character_data/nimtie_data.gd"))
+	CharacterRegistry.get_data(ID + CHARACTER).set_flag("selectable")
 
 func register_spells():
 	SpellRegistry.register(self,SPELLS.values())

@@ -26,24 +26,6 @@ func turn_end(reroll: = false, end_of_battle: = false):
 
 		Game.enemy.dooming_columns.clear()
 		Game.tile_board.dooming_rows.clear()
-
-func calculate_crit_bonus(word_lists: Array[WordList]) -> float:
-	var player_crit_chance: Dictionary = Game.player.get_crit_chance()
-	if player_crit_chance.BONUS_PER_LETTER <= 0.0:
-		return 0.0
-
-	var total_crit_bonus: = 0.0
-
-	for word_list in word_lists:
-		var bonus_length = (word_list.maximum_length - player_crit_chance.MINIMUM_WORD_LENGTH)
-		var crit_bonus: float = bonus_length * player_crit_chance.BONUS_PER_LETTER
-		crit_bonus = maxf(0.0, crit_bonus)
-		total_crit_bonus += crit_bonus
-	
-	if Game.player.id == "nimtie_mod:nimtie":
-		total_crit_bonus *= (1.0/3.0)
-		
-	return total_crit_bonus
 	
 func get_doomed_rows() -> Array[int]:
 	var doomed_rows: Array[int] = []
