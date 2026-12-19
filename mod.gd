@@ -37,13 +37,9 @@ func register_callbacks(helper: CallbackHelper) -> void:
 	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD,register_spells,0)
 	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD,register_characters,0)
 
-#func modify_spell_pool(pool: Dictionary, category: String = "") -> void:
-	#super(pool, category)
-	#if Game.player.id == "nimtie":
-		#pool.erase("two_point_leading")
-
 func register_characters():
 	CharacterRegistry.register(self, ["nimtie_mod:nimtie"], load("res://mods/nimtie_mod/source/characters/character_data/nimtie_data.gd"))
 	CharacterRegistry.get_data("nimtie_mod:nimtie").set_flag("selectable")
+
 func register_spells():
 	SpellRegistry.register(self,SPELLS.values())

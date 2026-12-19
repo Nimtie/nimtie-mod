@@ -39,30 +39,30 @@ func update_stats() -> void :
 	damage = int(ceil(damage * damage_multiplier))
 	defense = int(ceil(defense * defense_multiplier))
 
-	is_damaging = damage != 0 or Intent.DAMAGE in intent_tiles
-	is_healing = self_heal != 0 or Intent.HEAL in intent_tiles
+	is_damaging = damage != 0 or Intents.DAMAGE in intent_tiles
+	is_healing = self_heal != 0 or Intents.HEAL in intent_tiles
 
 	if main.is_player_turn and not is_submitting:
 		if is_damaging:
-			add_intent(Intent.DAMAGE, {damage = damage})
+			add_intent(Intents.DAMAGE, {damage = damage})
 
-		if defense != 0 or Intent.DEFENSE in intent_tiles:
-			add_intent(Intent.DEFENSE, {defense = defense})
+		if defense != 0 or Intents.DEFENSE in intent_tiles:
+			add_intent(Intents.DEFENSE, {defense = defense})
 
 		if is_healing:
-			add_intent(Intent.HEAL, {heal = self_heal})
+			add_intent(Intents.HEAL, {heal = self_heal})
 
 		if bruise > 0:
-			add_intent(Intent.BRUISE, {damage = bruise})
+			add_intent(Intents.BRUISE, {damage = bruise})
 
 		if damage_multiplier > 1:
-			add_intent(Intent.DAMAGE_MULTIPLIER, {multiplier = damage_multiplier})
+			add_intent(Intents.DAMAGE_MULTIPLIER, {multiplier = damage_multiplier})
 
 		if defense_multiplier > 1:
-			add_intent(Intent.DEFENSE_MULTIPLIER, {multiplier = defense_multiplier})
+			add_intent(Intents.DEFENSE_MULTIPLIER, {multiplier = defense_multiplier})
 
 	if slot_damage > 0 and not spiked_slot_damage_dealt:
-		add_intent(Intent.SPIKED_SLOTS, {damage = slot_damage})
+		add_intent(Intents.SPIKED_SLOTS, {damage = slot_damage})
 
 	for spell in player.get_spells():
 		var spell_damage: int = spell.get_laced_damage()
@@ -70,14 +70,14 @@ func update_stats() -> void :
 			laced_damage += spell_damage
 
 	if laced_damage > 0 and not player.laced_damage_dealt:
-		add_intent(Intent.LACED, {damage = laced_damage})
+		add_intent(Intents.LACED, {damage = laced_damage})
 
 	for intent in SIMPLE_DAMAGE_INTENTS:
 		if intent in intent_tiles:
 			add_intent(intent, {damage = intent_value[intent]})
 
 	if mimic_tiles > 0:
-		add_intent(Intent.MIMIC, {count = mimic_tiles})
+		add_intent(Intents.MIMIC, {count = mimic_tiles})
 
 	if repeat_word != "":
 		if repeat_word_is_mystery:
@@ -122,24 +122,23 @@ func update_stats() -> void :
 				player_crit_chance = Globals.CRIT_CHANCE2.nimtie
 			var crit_bonus = tile_board.calculate_crit_bonus(words.sub_lists)
 			var next_chance = tile_board.calculate_added_crit_chance(crit_bonus)
-			var is_wildcard: bool = player.crits_are_wildcards()
 			var context = {
 				chance = "%.1f" % [next_chance * 100.0], 
 				bonus = "%.1f" % [player_crit_chance.BONUS_PER_LETTER * 100.0], 
 				truncated_chance = "%.0f" % [next_chance * 100.0], 
 				natural = player.has_natural_crit_chance(), 
-				wildcard = is_wildcard, 
 			}
-			if is_wildcard:
-				context.name_override = "wildcard_chance"
+			var intent: = Intents.CRIT_CHANCE
+			if player.crits_are_wildcards():
+				intent = Intents.WILDCARD_CHANCE
 
-			add_intent(Intent.CRIT_CHANCE, context)
+			add_intent(intent, context)
 
 	if tile_board.double_vision and main.is_player_turn and not is_submitting and not word_tiles.is_empty():
 		if word_tiles[0].is_left_half_tile():
-			add_intent(Intent.DOUBLE_VISION_LEFT)
+			add_intent(Intents.DOUBLE_VISION_LEFT)
 		else:
-			add_intent(Intent.DOUBLE_VISION_RIGHT)
+			add_intent(Intents.DOUBLE_VISION_RIGHT)
 
 	finished_updating_stats.emit(words)
 	intent_container.update_intents(false, true)

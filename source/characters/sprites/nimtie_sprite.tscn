@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://df0y8827mq6rd" path="res://source/battle_unit/character_sprite.tscn" id="1_vd11m"]
 [ext_resource type="Texture2D" uid="uid://bfhevnomhdfd2" path="res://mods/nimtie_mod/arte/characters/nimtie.png" id="3_07ul7"]
 [ext_resource type="Texture2D" uid="uid://l11k08sjmj0s" path="res://mods/nimtie_mod/arte/characters/nimtie_trans.png" id="3_ybd4v"]
+[ext_resource type="AudioStream" uid="uid://cbqnxnwk7rybu" path="res://mods/nimtie_mod/sounds/e.wav" id="4_ncvjw"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oejdh"]
 radius = 28.0
@@ -554,7 +555,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [PackedStringArray("LEXICOGRAPHER/FLINCH", "LEXICOGRAPHER/BOOK_FUMBLE", "CHARACTER/HURT")]
+"values": [PackedStringArray("CHARACTER/HURT")]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -579,6 +580,20 @@ tracks/6/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": ["editor_star"]
+}
+tracks/7/type = "method"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath(".")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [ExtResource("4_ncvjw"), 1.5, 2.2, "Sound", null],
+"method": &"play_sound"
+}]
 }
 
 [sub_resource type="Animation" id="Animation_vkm3t"]
@@ -1429,7 +1444,6 @@ trans_texture = ExtResource("3_ybd4v")
 base_texture = ExtResource("3_07ul7")
 
 [node name="Sprite" parent="." index="0" unique_id=579701046]
-texture = ExtResource("3_07ul7")
 offset = Vector2(2, -53)
 
 [node name="HitMarker" parent="." index="2" unique_id=1651044017]
