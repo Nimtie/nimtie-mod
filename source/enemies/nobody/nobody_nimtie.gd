@@ -57,21 +57,21 @@ func _init():
 # TODO: Add custom intents when support is implemented
 func display_intent():
 	if next_move == "nimtie_a":
-		add_intent(Intent.ATTACK, {damage = moves.nimtie_a.damage})
-		add_intent(Intent.EXPAND_BOARD, {size_x = 4, size_y = 6})
-		#add_intent("alter_spell")
+		add_intent(Intents.ATTACK, {damage = moves.nimtie_a.damage})
+		add_intent(Intents.EXPAND_BOARD, {size_x = 4, size_y = 6})
+		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_b":
-		add_intent(Intent.ATTACK, {damage = moves.nimtie_b.damage})
-		add_intent(Intent.APPLY_STATUS, {status = TileStatus.POISON, count = str(moves.nimtie_b.poison)})
-		add_intent(Intent.EXPAND_BOARD, {size_x = 5, size_y = 5})
-		#add_intent("alter_spell")
+		add_intent(Intents.ATTACK, {damage = moves.nimtie_b.damage})
+		add_intent(Intents.APPLY_STATUS, {status = TileStatus.POISON, count = str(moves.nimtie_b.poison)})
+		add_intent(Intents.EXPAND_BOARD, {size_x = 5, size_y = 5})
+		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_c":
-		add_intent(Intent.SHRINK_BOARD, {size_x = 4, size_y = 3})
-		#add_intent("alter_spell")
+		add_intent(Intents.SHRINK_BOARD, {size_x = 4, size_y = 3})
+		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_d":
-		add_intent(Intent.ATTACK, {damage = moves.nimtie_d.damage})
-		add_intent(Intent.EXPAND_BOARD, {size_x = 4, size_y = 4})
-		#add_intent("alter_spell")
+		add_intent(Intents.ATTACK, {damage = moves.nimtie_d.damage})
+		add_intent(Intents.EXPAND_BOARD, {size_x = 4, size_y = 4})
+		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 
 func nimtie_a():
 	await animate_attack()

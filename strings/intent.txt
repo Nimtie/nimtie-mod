@@ -1,0 +1,6 @@
+:alter_spell:
+	:name:
+		Alter Spell
+
+	:description:
+		Intends to alter the expand spell.

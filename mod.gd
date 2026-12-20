@@ -6,6 +6,14 @@ const ID="nimtie_mod:"
 const CALLBACKS = {END_PLAYER_ACTION = ID + "player_action_ended"}
 const CHARACTER = "nimtie"
 
+const INTENTS: Dictionary[String, String] = {
+	ALTER_SPELL = ID + "alter_spell"
+}
+
+const INTENT_FRAME = {
+	INTENTS.ALTER_SPELL: 0
+}
+
 const SPELLS: Dictionary[String, String] = {
 	DIAGONAL_BOARD_SHEAR = ID+"diagonal_board_shear",
 	UWUIFIED_WORD = ID+"uwuified_word",
@@ -35,12 +43,16 @@ func reserve_callbacks() -> void:
 	
 
 func register_callbacks(helper: CallbackHelper) -> void:
-	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD,register_spells,0)
-	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD,register_characters,0)
+	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD, register_spells,0)
+	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD, register_characters,0)
+	helper.add_callback(Callbacks.REGISTER_INTENTS.MOD, register_intents, 0)
 
 func register_characters():
 	CharacterRegistry.register(self, [ID + CHARACTER], load("res://mods/nimtie_mod/source/characters/character_data/nimtie_data.gd"))
 	CharacterRegistry.get_data(ID + CHARACTER).set_flag("selectable")
-
+	
 func register_spells():
 	SpellRegistry.register(self,SPELLS.values())
+
+func register_intents():
+	IntentRegistry.register(self, INTENTS.values(), load("res://mods/nimtie_mod/source/ui/intents/intent_data/nimtie_intent_data.gd"))
