@@ -197,7 +197,6 @@ func _use():
 	if Game.enemy.get_unit_name() == "Receiver" and tile_board.has_flag("phone_board"):
 		await tile_board.set_size(3, 4, 0, 0, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	elif Game.enemy.get_unit_name() == "Nobody" and Game.enemy.next_move == "nimtie_a":
-		
 		await tile_board.set_size(5, 5, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	elif Game.enemy.get_unit_name() == "Nobody" and Game.enemy.next_move == "nimtie_b":
 		await tile_board.set_size(4, 5, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)

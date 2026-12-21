@@ -203,6 +203,8 @@ script = ExtResource("1_yd1ee")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1567302257]
 texture = ExtResource("2_yd1ee")
+hframes = 4
+vframes = 3
 
 [node name="ShadowCloner" type="Node2D" parent="Sprite" unique_id=1669118774 node_paths=PackedStringArray("clone_offset")]
 position = Vector2(2, 2)

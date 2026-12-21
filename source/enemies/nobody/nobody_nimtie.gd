@@ -1,33 +1,27 @@
 extends NobodyBoss
 
+var tile_value
+
 func _get_health_scaling():
 	return [70,80,90,100]
 
 func _init():
 	super._init()
-	
+	Game.tile_board.clear_doomed_rows()
 	next_move = "nimtie_a"
 
 	moves = {
 		nimtie_a = {
-			damage = {
-				0: 4,
-				1: 5,
-				2: 6,
-			},
 			next = "nimtie_b"
 		}, 
 		nimtie_b = {
 			damage = {
-				0: 2, 
-				1: 3,
-				2: 4,
+				0: 12, 
+				1: 14,
+				2: 16,
+				3: 18
 			}, 
-			poison = {
-				0: 7,
-				1: 8,
-				3: 9	
-			},
+			update_with_word = true,
 			next = "nimtie_c" 
 		}, 
 		nimtie_c = {
@@ -72,7 +66,7 @@ func display_intent():
 		add_intent(Intents.SHRINK_BOARD, {size_x = 4, size_y = 3})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_b":
-		#add_intent(Intents.APPLY_STATUS, {status = TileStatus.POISON, count = str(moves.nimtie_b.poison)})
+		add_intent(Intents.MASS, {damage = get_attack_damage()})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 5, size_y = 5})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_c":
@@ -97,7 +91,9 @@ func nimtie_a():
 	
 func nimtie_b():
 	await animate_attack()
-	#hit_player(moves.nimtie_b.damage)
+	var damage: int = get_attack_damage()
+	if damage > 0:
+		hit_player(damage)
 	await tile_board.set_size(4, 4, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
@@ -127,7 +123,25 @@ func nimtie_e():
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
 	await wait_for_idle()
-	
+
+func get_tile_value():
+	return tile_value
+
+func set_tile_value(value: int):
+	tile_value = value
+
+func get_damage_penalty():
+	if !word_builder.tiles.is_empty() or get_tile_value() == null:
+		set_tile_value(0)
+	var right_col = tile_board.num_columns - 1
+	var top_row = tile_board.num_rows - 1
+	for tile in word_builder.tiles:
+		if tile.get_coord().y == top_row or tile.get_coord().x == right_col:
+			tile_value += tile.get_value()
+	return get_tile_value()
+
+func get_attack_damage():
+	return maxi(0, moves.nimtie_b.damage - get_damage_penalty())
 
 func unique_end_player_action() -> void:
 	var cols = tile_board.num_columns
