@@ -3,7 +3,10 @@ extends Mod
 
 
 const ID="nimtie_mod:"
-const CALLBACKS = {END_PLAYER_ACTION = ID + "player_action_ended"}
+const CALLBACKS = {
+	END_PLAYER_ACTION = ID + "player_action_ended",
+	ON_EXPAND_EARLY = ID + "expanded_early"
+	}
 const CHARACTER = "nimtie"
 
 const INTENTS: Dictionary[String, String] = {

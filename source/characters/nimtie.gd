@@ -2,7 +2,7 @@ extends Player
 
 const CRIT_CHANCE = {
 	NimtieMod.CHARACTER: {
-		MIN = 1.0, 
+		MIN = 0.02, 
 		MAX = 1.0, 
 		DIVIDE_BY = 2.0, 
 		MINIMUM_WORD_LENGTH = 4, 

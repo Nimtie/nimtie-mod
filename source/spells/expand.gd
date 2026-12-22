@@ -193,7 +193,10 @@ func _use():
 	
 	tile_board.set_expanding_status(true)
 	
+	await CallbackManager.await_callbacks([CallbackManager.get_mod_callback_id(NimtieMod.CALLBACKS.ON_EXPAND_EARLY)], null)
+	
 	init_expanded_board()
+	
 	if Game.enemy.get_unit_name() == "Receiver" and tile_board.has_flag("phone_board"):
 		await tile_board.set_size(3, 4, 0, 0, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	elif Game.enemy.get_unit_name() == "Nobody" and Game.enemy.next_move == "nimtie_a":
@@ -214,9 +217,6 @@ func _use():
 		var coord = tile_board.get_status_coord(target)
 		var coord_target = CoordTarget.instantiate()
 		tile_board.set_coord_status(coord, coord_target)
-	
-	if Game.enemy.get_unit_name() != "Nobody":
-		Game.enemy.dooming_columns.clear()
 	
 	tile_board.set_expanding_status(false)
 	_post_use()
