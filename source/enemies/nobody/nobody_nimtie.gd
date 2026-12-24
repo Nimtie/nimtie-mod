@@ -16,10 +16,10 @@ func _init():
 		}, 
 		nimtie_b = {
 			damage = {
-				0: 12, 
-				1: 14,
-				2: 16,
-				3: 18
+				0: 8, 
+				1: 10,
+				2: 12,
+				3: 14
 			}, 
 			update_with_word = true,
 			next = "nimtie_c" 
@@ -94,9 +94,11 @@ func nimtie_b():
 	var damage: int = get_attack_damage()
 	if damage > 0:
 		hit_player(damage)
+	set_tile_value(0)
 	await tile_board.set_size(4, 4, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
+	
 	await tile_board.set_size(5, 5, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	await wait_for_idle()
 
@@ -131,8 +133,10 @@ func set_tile_value(value: int):
 	tile_value = value
 
 func get_damage_penalty():
-	if !word_builder.tiles.is_empty() or get_tile_value() == null:
+	if Game.main.is_player_turn or get_tile_value() == null:
 		set_tile_value(0)
+	else:
+		return get_tile_value()
 	var right_col = tile_board.num_columns - 1
 	var top_row = tile_board.num_rows - 1
 	for tile in word_builder.tiles:
@@ -142,6 +146,11 @@ func get_damage_penalty():
 
 func get_attack_damage():
 	return maxi(0, moves.nimtie_b.damage - get_damage_penalty())
+
+func _on_finished_updating_stats(_words):
+	if main.is_player_turn and intent_container.intent_instances.all(func (intent)->bool:return not intent.anim_player.is_playing()):
+		update_intents()
+
 
 func unique_end_player_action() -> void:
 	var cols = tile_board.num_columns

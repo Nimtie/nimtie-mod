@@ -5,7 +5,8 @@ extends Mod
 const ID="nimtie_mod:"
 const CALLBACKS = {
 	END_PLAYER_ACTION = ID + "player_action_ended",
-	ON_EXPAND_EARLY = ID + "expanded_early"
+	ON_EXPAND_EARLY = ID + "expanded_early",
+	BOARD_SIZE_CHANGE_LATE = ID + "size_change_late"
 	}
 const CHARACTER = "nimtie"
 
