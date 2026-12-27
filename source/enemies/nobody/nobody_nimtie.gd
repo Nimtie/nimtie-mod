@@ -98,8 +98,8 @@ func nimtie_b():
 	await tile_board.set_size(4, 4, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
-	
 	await tile_board.set_size(5, 5, null, null, false, .66, TileBoard.ExpandMode.TOP_RIGHT)
+	nobody_poison()
 	await wait_for_idle()
 
 func nimtie_c():
@@ -151,6 +151,20 @@ func _on_finished_updating_stats(_words):
 	if main.is_player_turn and intent_container.intent_instances.all(func (intent)->bool:return not intent.anim_player.is_playing()):
 		update_intents()
 
+func nobody_poison():
+	var max_tiles = 0
+	var tiles: = get_tiles({
+		effect_priority = EFFECT_PRIORITY.STATUS_ONLY, 
+	})
+	
+	for tile in tiles:
+		if max_tiles >= 7:
+			break
+		if (tile.get_coord().x == 4 or tile.get_coord().y == 4):
+			if Game.random.randf_range(0,1) <= 0.60:
+				tile.add_status(TileStatus.POISON)
+				tile.add_poofcloud(Globals.COLORS.POISON)
+				max_tiles += 1
 
 func unique_end_player_action() -> void:
 	var cols = tile_board.num_columns

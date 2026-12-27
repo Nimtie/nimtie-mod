@@ -1,4 +1,4 @@
-extends "res://source/main.gd"
+extends Main
 
 func start_ending_player_turn(ignore_spell_use: bool = false, submit_word_builder_if_possible: = true) -> void:
 	is_player_turn = false

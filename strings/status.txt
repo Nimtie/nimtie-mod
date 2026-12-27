@@ -1,0 +1,10 @@
+:travel:
+	:name:
+		Travel
+
+	:description:
+		{+balance.bleed_damage} damage taken when unplayed, regardless of tile value.
+		Duplicates itself{" to board edge " if inner}{" to inner board " if outer}{" " not inner|outer}on turn end.
+
+	:flags:
+		harmful 

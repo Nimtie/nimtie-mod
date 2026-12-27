@@ -1,31 +1,11 @@
-extends "res://source/tile/tile_board.gd"
+extends TileBoard
 
 var dooming_rows = []
 var is_expanding
 var destroyed_battle_end = [TileStatus.ETERNAL, TileStatus.VIRUS]
 
 #var deflation_sound = load("res://mods/nimtie_mod/sounds/balloon_deflate.wav")
-var CoordTarget = load("res://source/effects/coord_target.tscn")	
-	
-func turn_end(reroll: = false, end_of_battle: = false):
-	await super(reroll, end_of_battle)
-	
-	if Game.player.id == "nimtie_mod:nimtie" and Game.enemy.get_unit_name() != "Nobody":
-		var targets = Game.tile_board.get_targeted_coords()
-		if targets.size() > 0:
-			for target in targets:
-				target.clear()
-			
-		if !(Game.enemy.get_unit_name() == "Receiver" and Game.enemy.next_move == "bash"):
-			await Game.tile_board.set_size(4,4, null, null, false, 1.0, TileBoard.ExpandMode.TOP_RIGHT)
-		
-		for target in targets:
-			var coord = Game.tile_board.get_status_coord(target)
-			var coord_target = CoordTarget.instantiate()
-			Game.tile_board.set_coord_status(coord, coord_target)
 
-		Game.enemy.dooming_columns.clear()
-		Game.tile_board.dooming_rows.clear()
 	
 func get_doomed_rows() -> Array[int]:
 	var doomed_rows: Array[int] = []

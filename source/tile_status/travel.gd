@@ -1,0 +1,26 @@
+extends Status
+var virus_spots: TileDecor
+
+func register_tile_callbacks(helper: CallbackHelper) -> void :
+	helper.add_callback(Callbacks.WORD_BUILDER_ADD_BOARD_TILE_STATS.MAIN, 
+		basic_harmful_status_callback.bind(Intents.BLEED), 
+		Callbacks.BASE_GAME_PRIORITY.FIRST)
+
+		
+func setup_tile() -> void :
+	virus_spots = tile_sprite.add_decoration(TILE_DECOR.VIRUS_SPOTS)
+
+func is_inner() -> bool:
+	var num_columns = Game.tile_board.num_columns
+	var num_rows = Game.tile_board.num_rows
+	
+	if tile.has_status(NimtieMod.STATUSES.TRAVEL) and tile.get_coord().x / (num_columns - 1) != 1 and tile.get_coord().y / (num_rows - 1) != 1:
+		return true
+	else:
+		return false
+
+func get_tooltip_context():
+	return {inner = is_inner(), outer = !is_inner()}
+
+func get_status_value() -> int:	
+	return Game.balance.bleed_damage

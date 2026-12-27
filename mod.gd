@@ -30,6 +30,10 @@ const BANNED_SPELLS: Array[String] = [
 	Globals.SPELLS.TWO_POINT_LEADING,
 	Globals.SPELLS.RED_LETTER
 ]
+
+const STATUSES={
+	TRAVEL = ID + "travel"
+}
 	
 
 func _init() -> void:
@@ -50,6 +54,7 @@ func register_callbacks(helper: CallbackHelper) -> void:
 	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD, register_spells,0)
 	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD, register_characters,0)
 	helper.add_callback(Callbacks.REGISTER_INTENTS.MOD, register_intents, 0)
+	helper.add_callback(Callbacks.REGISTER_STATUSES.MOD, register_statuses)
 
 func register_characters():
 	CharacterRegistry.register(self, [ID + CHARACTER], load("res://mods/nimtie_mod/source/characters/character_data/nimtie_data.gd"))
@@ -60,3 +65,6 @@ func register_spells():
 
 func register_intents():
 	IntentRegistry.register(self, INTENTS.values(), load("res://mods/nimtie_mod/source/ui/intents/intent_data/nimtie_intent_data.gd"))
+
+func register_statuses():
+	StatusRegistry.register(self, STATUSES.values())

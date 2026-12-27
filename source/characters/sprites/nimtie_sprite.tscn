@@ -1,9 +1,12 @@
-[gd_scene format=3 uid="uid://l4nxtxu77eyo"]
+[gd_scene format=3 uid="uid://b5iidrl1e70lw"]
 
 [ext_resource type="PackedScene" uid="uid://df0y8827mq6rd" path="res://source/battle_unit/character_sprite.tscn" id="1_vd11m"]
 [ext_resource type="Texture2D" uid="uid://bfhevnomhdfd2" path="res://mods/nimtie_mod/arte/characters/nimtie.png" id="3_07ul7"]
 [ext_resource type="Texture2D" uid="uid://l11k08sjmj0s" path="res://mods/nimtie_mod/arte/characters/nimtie_trans.png" id="3_ybd4v"]
+[ext_resource type="Texture2D" uid="uid://783agyamfr2g" path="res://arte/characters/ghosts/lexicographer_ghost.png" id="4_fonun"]
 [ext_resource type="AudioStream" uid="uid://cbqnxnwk7rybu" path="res://mods/nimtie_mod/sounds/e.wav" id="4_ncvjw"]
+[ext_resource type="Animation" uid="uid://cwrf1akqp3cig" path="res://anim/ghost_appear.res" id="6_wc2jh"]
+[ext_resource type="Animation" uid="uid://dsq8g81n8etsq" path="res://anim/ghost_idle.res" id="7_xcvs2"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oejdh"]
 radius = 28.0
@@ -124,6 +127,100 @@ tracks/8/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Vector2(1, -61)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Ghost:frame")
+tracks/9/interp = 0
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Ghost:position")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -59)]
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Ghost:position:x")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Ghost:position:y")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Ghost:scale")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Ghost:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Ghost:self_modulate")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Ghost:visible")
+tracks/16/interp = 0
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [false]
 }
 
 [sub_resource type="Animation" id="Animation_wfp72"]
@@ -693,7 +790,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
-"args": [ExtResource("4_ncvjw"), 1.5, 1.0, "Sound", null],
+"args": [ExtResource("4_ncvjw"), 1.5, 2.2, "Sound", null],
 "method": &"play_sound"
 }]
 }
@@ -1211,6 +1308,70 @@ tracks/4/keys = {
 "values": [Vector2(0, -59)]
 }
 
+[sub_resource type="Animation" id="Animation_7lkkd"]
+resource_name = "pitfall"
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:frame")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0, 7]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 4.756823, 1),
+"update": 0,
+"values": [Vector2(-5, 7), Vector2(-5, 7), Vector2(-7, 7), Vector2(-3, 7), Vector2(-6, 7), Vector2(-4, 7), Vector2(-5, 7), Vector2(-5, 7), Vector2(-5, 167)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.6, 0.9, 1),
+"transitions": PackedFloat32Array(0.366021, 0.378929, 0.217638, 2.63902, 0.258816, 1, 2, 0.2973018, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.1, 0.95), Vector2(0.9, 1.05), Vector2(1, 1), Vector2(1.05, 0.975), Vector2(1, 1), Vector2(1, 1), Vector2(0.8, 1.2), Vector2(1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.15, 0.2, 0.3, 0.4),
+"transitions": PackedFloat32Array(1, 0.353553, 1, 1.7411, 1.93187, 1),
+"update": 0,
+"values": [0.0, 0.0, -0.0988834, -0.0988834, 0.0349066, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:sounds")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [PackedStringArray("LEXICOGRAPHER/FLINCH", "LEXICOGRAPHER/BOOK_FUMBLE")]
+}
+
 [sub_resource type="Animation" id="Animation_iklgr"]
 resource_name = "recompose"
 length = 0.65
@@ -1457,8 +1618,11 @@ _data = {
 &"flinch_idle": SubResource("Animation_2rs6a"),
 &"flinch_weak": SubResource("Animation_i22js"),
 &"flinch_weak_blocked": SubResource("Animation_mrw7i"),
+&"ghost_appear": ExtResource("6_wc2jh"),
+&"ghost_idle": ExtResource("7_xcvs2"),
 &"halt": SubResource("Animation_x07br"),
 &"idle": SubResource("Animation_oyo0h"),
+&"pitfall": SubResource("Animation_7lkkd"),
 &"recompose": SubResource("Animation_iklgr"),
 &"recompose_anvil": SubResource("Animation_7fyks"),
 &"start_walking": SubResource("Animation_dkvp7"),
@@ -1470,20 +1634,45 @@ _data = {
 z_index = 10
 trans_texture = ExtResource("3_ybd4v")
 base_texture = ExtResource("3_07ul7")
+trans_pitch_scale = 1.15
+sound_groups = PackedStringArray("CHARACTER", "LEXICOGRAPHER")
 
 [node name="Sprite" parent="." index="0" unique_id=579701046]
 offset = Vector2(2, -53)
 
 [node name="HitMarker" parent="." index="2" unique_id=1651044017]
-visible = true
 position = Vector2(1, -61)
 
 [node name="IntentMarker" parent="." index="3" unique_id=444731721]
-visible = true
 position = Vector2(0, -120)
 
+[node name="ProjectileMarker" parent="." index="4" unique_id=149246220]
+visible = false
+
 [node name="SpeechBubbleMarker" parent="." index="5" unique_id=841627286]
+visible = false
 position = Vector2(29, -147)
+
+[node name="PhotoMarker" parent="." index="6" unique_id=1237116361]
+visible = false
+
+[node name="AnvilMarker" parent="." index="7" unique_id=1532403582]
+visible = false
+
+[node name="DebrisMarkerA" parent="." index="8" unique_id=55190498]
+visible = false
+
+[node name="DebrisMarkerB" parent="." index="9" unique_id=228697790]
+visible = false
+
+[node name="Ghost" type="Sprite2D" parent="GhostMarker" parent_id_path=PackedInt32Array(1984259108) index="0" unique_id=673158757]
+unique_name_in_owner = true
+visible = false
+position = Vector2(6, 0)
+texture = ExtResource("4_fonun")
+hframes = 2
+vframes = 2
+frame = 1
 
 [node name="BleedZone" parent="BleedArea" parent_id_path=PackedInt32Array(1768612656) index="0" unique_id=659443964]
 position = Vector2(-19, -48)
