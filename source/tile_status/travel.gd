@@ -5,12 +5,12 @@ var virus_spots: TileDecor
 
 func register_tile_callbacks(helper: CallbackHelper) -> void :
 	helper.add_callback(Callbacks.WORD_BUILDER_ADD_BOARD_TILE_STATS.MAIN, 
-		basic_harmful_status_callback.bind(Intents.BLEED), 
+		basic_harmful_status_callback.bind(NimtieMod.INTENTS.TRAVEL_STATUS), 
 		Callbacks.BASE_GAME_PRIORITY.FIRST)
 
 		
 func get_sprite_frame() -> int:
-		return Globals.TileStatusFrame[TileStatus.VIRUS]		
+		return Globals.TileStatusFrame[TileStatus.FROZEN]		
 		
 func setup_tile() -> void :
 	virus_spots = tile_sprite.add_decoration(TILE_DECOR.VIRUS_SPOTS)

@@ -71,12 +71,12 @@ func display_intent():
 		add_intent(Intents.SHRINK_BOARD, {size_x = 4, size_y = 3})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_b":
-		add_intent(Intents.MASS, {damage = get_attack_damage()})
+		add_intent(NimtieMod.INTENTS.NIMTIE_MASS, {damage = get_attack_damage()})
 		add_intent(Intents.POISON, {damage = "?"})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 5, size_y = 5})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_c":
-		add_intent(Intents.BLEED, {damage = "?"})
+		add_intent(NimtieMod.INTENTS.TRAVEL_STATUS, {damage = moves.nimtie_d.travel})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 4, size_y = 6})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_d":

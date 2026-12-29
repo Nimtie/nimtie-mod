@@ -150,7 +150,6 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 			continue
 		
 		if (Game.random.randf_range(0,1) <= chance_for_status and tile_num < max_tiles):
-			print("Tile")
 			if compatible:
 				var expanded_tiles = tile_board.queue.generate_queued_tile(null, true, tile_board.get_letter_census())
 				if !faceussies.is_empty():

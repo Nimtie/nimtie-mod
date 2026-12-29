@@ -11,11 +11,15 @@ const CALLBACKS = {
 const CHARACTER = "nimtie"
 
 const INTENTS: Dictionary[String, String] = {
-	ALTER_SPELL = ID + "alter_spell"
+	ALTER_SPELL = ID + "alter_spell",
+	TRAVEL_STATUS = ID + "travel_status",
+	NIMTIE_MASS = ID + "nimtie_mass"
 }
 
 const INTENT_FRAME = {
-	INTENTS.ALTER_SPELL: 0
+	INTENTS.ALTER_SPELL: 0,
+	INTENTS.TRAVEL_STATUS: 1,
+	INTENTS.NIMTIE_MASS: 2
 }
 
 const SPELLS: Dictionary[String, String] = {
