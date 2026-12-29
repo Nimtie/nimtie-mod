@@ -38,6 +38,10 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 		faceussies = letters.call()
 		statussies = statuses.call()
 		argussies = args.call()
+		if tile_board.queue.capital_stall == 10:
+			tile_board.queue.capital_stall = 5
+		if tile_board.queue.period_stall == 10:
+			tile_board.queue.period_stall = 5
 		
 		if Game.enemy.get_unit_name() == "Big Sister":
 			if Game.enemy.next_move == "eclipse" and Game.enemy.times_performed_move.eclipse > 0:
@@ -53,6 +57,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				var expanded_tiles = tile_board.queue.generate_queued_tile(null, true, tile_board.get_letter_census())
 				if !faceussies.is_empty():
 					expanded_tiles.set_face(faceussies)
+					expanded_tiles.remove_face_statuses()
+					tile_board.queue.capital_stall = 0
+					tile_board.queue.period_stall = 0
 				for j in range(statussies.size()):
 					if Game.random.randf_range(0,1) <= specific_status_chance[j]:
 						if j == 0:
@@ -73,6 +80,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				else:
 					if !faceussies.is_empty():
 						expanded_tiles.set_face(faceussies)
+						expanded_tiles.remove_face_statuses()
+						tile_board.queue.capital_stall = 0
+						tile_board.queue.period_stall = 0
 				expanded_tiles.add_status(statussies[0], argussies)
 				if typing: 
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
@@ -87,6 +97,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				var expanded_tiles = tile_board.queue.generate_queued_tile(null, true, tile_board.get_letter_census())
 				if !faceussies.is_empty():
 					expanded_tiles.set_face(faceussies)
+					expanded_tiles.remove_face_statuses()
+					tile_board.queue.capital_stall = 0
+					tile_board.queue.period_stall = 0
 				expanded_tiles.add_status(statussies[1], argussies)
 				if typing: 
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
@@ -119,6 +132,10 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 		faceussies = letters.call()
 		statussies = statuses.call()
 		argussies = args.call() 
+		if tile_board.queue.capital_stall == 10:
+			tile_board.queue.capital_stall = 5
+		if tile_board.queue.period_stall == 10:
+			tile_board.queue.period_stall = 5
 		
 		if slashed == true:
 			first_face = Letters.get_random_letter(null, Game.random)
@@ -138,6 +155,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				var expanded_tiles = tile_board.queue.generate_queued_tile(null, true, tile_board.get_letter_census())
 				if !faceussies.is_empty():
 					expanded_tiles.set_face(faceussies)
+					expanded_tiles.remove_face_statuses()
+					tile_board.queue.capital_stall = 0
+					tile_board.queue.period_stall = 0
 				for j in range(statussies.size()):
 					if Game.random.randf_range(0,1) <= specific_status_chance[j]:
 						if j == 0:
@@ -158,7 +178,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				else:
 					if !faceussies.is_empty():
 						expanded_tiles.set_face(faceussies)
-					
+						expanded_tiles.remove_face_statuses()
+						tile_board.queue.capital_stall = 0
+						tile_board.queue.period_stall = 0
 				expanded_tiles.add_status(statussies[0], argussies)
 				if typing: 
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
@@ -173,6 +195,9 @@ func insertStatusesFunction(statuses: Variant, chance_for_status: float,
 				expanded_tiles.add_status(statussies[1], argussies)
 				if !faceussies.is_empty():
 					expanded_tiles.set_face(faceussies)
+					expanded_tiles.remove_face_statuses()
+					tile_board.queue.capital_stall = 0
+					tile_board.queue.period_stall = 0
 				if typing: 
 					expanded_tiles.set_type(Game.random.pick_random([TileType.DAMAGE, TileType.DEFENSE]))
 				else:	
@@ -205,6 +230,11 @@ func _use():
 	
 	await CallbackManager.await_callbacks([CallbackManager.get_mod_callback_id(NimtieMod.CALLBACKS.ON_EXPAND_EARLY)], null)
 	
+	if has_curse(CURSE.CURSED):
+		Game.balance.capital_period_chance = 0.15
+		Game.balance.bigram_chance = 0.2
+		Game.balance.bigram_become_trigram_chance = 0.35
+	
 	init_expanded_board()
 	
 	if Game.enemy.get_unit_name() == "Receiver" and tile_board.has_flag("phone_board"):
@@ -229,6 +259,11 @@ func _use():
 		var coord_target = CoordTarget.instantiate()
 		tile_board.set_coord_status(coord, coord_target)
 	
+	if has_curse(CURSE.CURSED):
+		Game.balance.capital_period_chance = 0.025
+		Game.balance.bigram_chance = 0.05
+		Game.balance.bigram_become_trigram_chance = 0.25
+	
 	tile_board.set_expanding_status(false)
 	_post_use()
 
@@ -239,8 +274,6 @@ func turn_end():
 func init_expanded_board():
 	var enemy_name = Game.enemy.get_unit_name()
 	
-	if has_curse(CURSE.CURSED):
-		insertStatusesFunction(func(): return [TileStatus.CURSED], 0.25, [1.0], func (): return [], 3)
 	if enemy_name == "Noppy":
 		insertStatusesFunction(func(): return [TileStatus.ASH], 0.8, [1.0], func (): return ["z"], 7)
 	elif enemy_name == "Soppy":
@@ -338,11 +371,10 @@ func init_expanded_board():
 		insertStatusesFunction(func(): return [TileStatus.MIMIC], 0.25, [1.0], func(): return [], 2)
 	elif enemy_name == "Nobody":
 		if Game.enemy.next_move == "nimtie_b":
-			insertStatusesFunction(func(): return [NimtieMod.STATUSES.TRAVEL], 0.75, [1.0], func(): return [], 7, [4,5], 4)
-		
-
-
+			insertStatusesFunction(func(): return [NimtieMod.STATUSES.TRAVEL], Game.enemy.moves.nimtie_b.percent, [1.0], func(): return [], 7, [4,5], 4)
+	else:
+		insertStatusesFunction(func(): return [TileStatus.DEFAULT], 0.0, [0.0], func(): return [], 9)
 func init_expanded_board_late():
 	var enemy_name = Game.enemy.get_unit_name()
 	if enemy_name == "Nobody" and Game.enemy.next_move == "nimtie_c":
-		insertStatusesFunction(func(): return [TileStatus.POISON], 0.60, [1.0], func(): return [], 7, [5,5], 5)
+		insertStatusesFunction(func(): return [TileStatus.POISON], Game.enemy.moves.nimtie_c.percent, [1.0], func(): return [], 7, [5,5], 5)

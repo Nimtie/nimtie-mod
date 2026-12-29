@@ -21,41 +21,46 @@ func _init():
 				2: 12,
 				3: 14
 			}, 
+			percent = {
+				0: .45,
+				1: .55,
+				3: .70
+			},
 			update_with_word = true,
 			next = "nimtie_c" 
 		}, 
 		nimtie_c = {
-			cursed = {
+			poison = {
 				0: 2,
 				1: 4,
 				3: 6
+			},
+			percent = {
+				0: .55,
+				1: .65,
+				3: .75
 			},
 			next = "nimtie_d"
 			
 		}, 
 		nimtie_d = {
-			damage = {
-				0: 6,
-				1: 7,
-				2: 8,
+			travel = {
+				0: 4,
+				1: 6,
+				3: 8
 			},
-			count = {
-				0: 1, 
-				3: 2, 
-			}, 
 			next = "nimtie_e"
 		}, 
 		nimtie_e = {
 			damage = {
-				0: 8,
-				1: 9,
-				2: 10,
+				0: 7,
+				1: 8,
+				2: 9,
 			},
-			count = {
-				0: 1, 
-				3: 2, 
+			next = {
+				0: "nimtie_a", 
+				3: "nimtie_b", 
 			}, 
-			next = "nimtie_b"
 		}, 
 	}
 
@@ -67,9 +72,11 @@ func display_intent():
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_b":
 		add_intent(Intents.MASS, {damage = get_attack_damage()})
+		add_intent(Intents.POISON, {damage = "?"})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 5, size_y = 5})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_c":
+		add_intent(Intents.BLEED, {damage = "?"})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 4, size_y = 6})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_d":
@@ -77,7 +84,7 @@ func display_intent():
 		add_intent(Intents.SHRINK_BOARD, {size_x = 3, size_y = 4})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 	elif next_move == "nimtie_e":
-		add_intent(Intents.ATTACK, {damage = moves.nimtie_e.damage, count = moves.nimtie_e.count})
+		add_intent(Intents.ATTACK, {damage = moves.nimtie_e.damage})
 		add_intent(Intents.EXPAND_BOARD, {size_x = 4, size_y = 3})
 		add_intent(NimtieMod.INTENTS.ALTER_SPELL)
 
@@ -107,6 +114,7 @@ func nimtie_c():
 	await tile_board.set_size(6, 4, null, null, false, .66)
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
+	nimtie_c_travel()
 	await wait_for_idle()
 
 
@@ -121,7 +129,10 @@ func nimtie_d():
 func nimtie_e():
 	await animate_attack()
 	hit_player(moves.nimtie_e.damage)
-	await tile_board.set_size(3, 4, null, null, false, .66)
+	if Game.difficulty != 10:
+		await tile_board.set_size(4, 4, null, null, false, .66)
+	else:
+		await tile_board.set_size(3, 4, null, null, false, .66)
 	dooming_columns.clear()
 	tile_board.clear_doomed_rows()
 	await wait_for_idle()
@@ -161,10 +172,28 @@ func nobody_poison():
 		if max_tiles >= 7:
 			break
 		if (tile.get_coord().x == 4 or tile.get_coord().y == 4):
-			if Game.random.randf_range(0,1) <= 0.60:
+			if Game.random.randf_range(0,1) <= Game.enemy.moves.nimtie_c.percent:
 				tile.add_status(TileStatus.POISON)
 				tile.add_poofcloud(Globals.COLORS.POISON)
 				max_tiles += 1
+
+func nimtie_c_travel():
+	var left_tiles: = get_tiles({
+		amount = moves.nimtie_d.travel / 2,
+		effect_priority = EFFECT_PRIORITY.STATUS_ONLY, 
+		exclude_columns = [4,5]
+	})
+	
+	var right_tiles: = get_tiles({
+		amount = moves.nimtie_d.travel / 2,
+		effect_priority = EFFECT_PRIORITY.STATUS_ONLY, 
+		exclude_columns = [0,1,2,3]
+	})
+	
+	for target_tiles in [left_tiles, right_tiles]:
+		for tile in target_tiles:
+			tile.add_status(NimtieMod.STATUSES.TRAVEL)
+			tile.add_poofcloud(Globals.COLORS.PISS_ICE)
 
 func unique_end_player_action() -> void:
 	var cols = tile_board.num_columns
@@ -183,6 +212,9 @@ func unique_end_player_action() -> void:
 		dooming_columns = [4,5]
 		tile_board.set_doomed_rows([0])
 	if next_move == "nimtie_e":
-		dooming_columns = [3,4,5]
+		if Game.difficulty != 10:
+			dooming_columns = [4,5]
+		else:
+			dooming_columns = [3,4,5]
 		
 		

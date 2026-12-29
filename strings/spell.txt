@@ -43,6 +43,10 @@
 		
 	:label:
 		Expand Board{"?" if curse "cursed"}
+	
+	:cursed_description:
+		Expanded tiles have an increased chance to be bigrams, trigrams,
+		periods, and capitals.
 		
 	:charge_category:
 		auto

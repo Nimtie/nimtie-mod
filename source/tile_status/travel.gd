@@ -1,4 +1,6 @@
 extends Status
+
+var frame: int = 0
 var virus_spots: TileDecor
 
 func register_tile_callbacks(helper: CallbackHelper) -> void :
@@ -7,8 +9,17 @@ func register_tile_callbacks(helper: CallbackHelper) -> void :
 		Callbacks.BASE_GAME_PRIORITY.FIRST)
 
 		
+func get_sprite_frame() -> int:
+		return Globals.TileStatusFrame[TileStatus.VIRUS]		
+		
 func setup_tile() -> void :
 	virus_spots = tile_sprite.add_decoration(TILE_DECOR.VIRUS_SPOTS)
+
+func update_decor() -> void:
+	virus_spots.sprite.frame = frame
+
+func cleanup_tile() -> void:
+	virus_spots.remove()
 
 func is_inner() -> bool:
 	var num_columns = Game.tile_board.num_columns
