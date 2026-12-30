@@ -4,3 +4,22 @@
 
 	:description:
 		Intends to alter the expand spell.
+
+:travel:
+	:name:
+		Travel
+	:description:
+		Travel tiles not in use will deal {damage} damage on turn end.
+		
+:nimtie_mass:
+	:name:
+		Nimtie Mass
+	:description:
+		Intends to deal {damage} damage.
+		Damage is reduced by 1 for each outer edge tile value used in the word builder.
+		
+:apply_travel:
+	:name:
+		Travel
+	:description:
+		Intends to apply Travel to {count} tiles.

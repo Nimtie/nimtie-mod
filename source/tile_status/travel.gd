@@ -1,14 +1,20 @@
 extends Status
 
 var frame: int = 0
+var travel_count: int
 var virus_spots: TileDecor
 
-func register_tile_callbacks(helper: CallbackHelper) -> void :
+func register_tile_callbacks(helper: CallbackHelper) -> void:
 	helper.add_callback(Callbacks.WORD_BUILDER_ADD_BOARD_TILE_STATS.MAIN, 
-		basic_harmful_status_callback.bind(NimtieMod.INTENTS.TRAVEL_STATUS), 
+		basic_harmful_status_callback.bind(NimtieMod.INTENTS.TRAVEL), 
 		Callbacks.BASE_GAME_PRIORITY.FIRST)
 
-		
+func set_count(tile_count: int):
+	travel_count = tile_count
+
+func get_count() -> int:
+	return travel_count
+
 func get_sprite_frame() -> int:
 		return Globals.TileStatusFrame[TileStatus.FROZEN]		
 		
@@ -32,6 +38,9 @@ func is_inner() -> bool:
 
 func get_tooltip_context():
 	return {inner = is_inner(), outer = !is_inner()}
+
+func get_priority() -> int:
+	return Callbacks.BASE_GAME_PRIORITY.FIRST
 
 func get_status_value() -> int:	
 	return Game.balance.bleed_damage

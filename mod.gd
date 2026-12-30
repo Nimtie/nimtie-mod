@@ -12,13 +12,15 @@ const CHARACTER = "nimtie"
 
 const INTENTS: Dictionary[String, String] = {
 	ALTER_SPELL = ID + "alter_spell",
-	TRAVEL_STATUS = ID + "travel_status",
-	NIMTIE_MASS = ID + "nimtie_mass"
+	TRAVEL = ID + "travel",
+	NIMTIE_MASS = ID + "nimtie_mass",
+	APPLY_TRAVEL = ID + "apply_travel"
 }
 
 const INTENT_FRAME = {
 	INTENTS.ALTER_SPELL: 0,
-	INTENTS.TRAVEL_STATUS: 1,
+	INTENTS.TRAVEL: 1,
+	INTENTS.APPLY_TRAVEL: 1,
 	INTENTS.NIMTIE_MASS: 2
 }
 
